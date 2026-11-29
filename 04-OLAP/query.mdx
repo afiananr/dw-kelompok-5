@@ -1,0 +1,312 @@
+# Perbandingan Query MDX dan SQL
+## Data Warehouse AdventureWorks – Online Sales | Kelompok 5
+
+Dokumen ini menggabungkan query **MDX** untuk pengujian OLAP Cube melalui Mondrian dan query **SQL** untuk pembanding langsung terhadap tabel Data Warehouse `dw_kelompok_5`. Setiap kebutuhan analisis disajikan berpasangan agar hasil agregasi MDX dapat dibandingkan dengan SQL.
+
+---
+
+# BQ1 – Analisis Tren Penjualan Online
+
+## BQ1-A. Agregasi Tahunan
+
+**Tujuan:** Menganalisis Net Sales dan jumlah transaksi berdasarkan tahun.
+
+### Query MDX
+
+```mdx
+SELECT
+{
+    [Measures].[NetSales],
+    [Measures].[TransactionCount]
+} ON COLUMNS,
+[Time].[Year].Members ON ROWS
+FROM [Online Sales Cube]
+```
+
+### Query SQL
+
+```sql
+SELECT
+    d.tahun,
+    SUM(f.net_sales) AS net_sales,
+    COUNT(DISTINCT f.sales_order_id) AS transaction_count
+FROM fact_online_sales f
+LEFT JOIN dim_tanggal d
+    ON f.tanggal_key = d.tanggal_key
+GROUP BY d.tahun
+ORDER BY d.tahun;
+```
+
+### Aspek pembanding
+
+| Aspek | MDX | SQL |
+|---|---|---|
+| Dimensi | `[Time].[Year]` | `dim_tanggal.tahun` |
+| Net Sales | `[Measures].[NetSales]` | `SUM(f.net_sales)` |
+| Jumlah transaksi | `[Measures].[TransactionCount]` | `COUNT(DISTINCT f.sales_order_id)` |
+| Pengurutan | Anggota Year pada hierarki Time | `ORDER BY d.tahun` |
+
+## BQ1-B. Agregasi Bulanan
+
+**Tujuan:** Menganalisis Net Sales dan jumlah transaksi berdasarkan bulan.
+
+### Query MDX
+
+```mdx
+SELECT
+{
+    [Measures].[NetSales],
+    [Measures].[TransactionCount]
+} ON COLUMNS,
+NON EMPTY
+    [Time].[Month].Members
+ON ROWS
+FROM [Online Sales Cube]
+```
+
+### Query SQL
+
+```sql
+SELECT
+    d.tahun,
+    d.bulan,
+    d.nama_bulan,
+    SUM(f.net_sales) AS net_sales,
+    COUNT(DISTINCT f.sales_order_id) AS transaction_count
+FROM fact_online_sales f
+LEFT JOIN dim_tanggal d
+    ON f.tanggal_key = d.tanggal_key
+GROUP BY
+    d.tahun,
+    d.bulan,
+    d.nama_bulan
+HAVING COUNT(f.sales_order_detail_id) > 0
+ORDER BY
+    d.tahun ASC,
+    d.bulan ASC;
+```
+
+### Aspek pembanding
+
+| Aspek | MDX | SQL |
+|---|---|---|
+| Dimensi | `[Time].[Month]` | `tahun`, `bulan`, `nama_bulan` |
+| Net Sales | `[Measures].[NetSales]` | `SUM(f.net_sales)` |
+| Jumlah transaksi | `[Measures].[TransactionCount]` | `COUNT(DISTINCT f.sales_order_id)` |
+| Filter anggota kosong | `NON EMPTY` | `HAVING COUNT(...) > 0` |
+| Urutan bulan | `ordinalColumn` pada level Month | `ORDER BY tahun, bulan` |
+
+
+---
+
+# BQ2 – Analisis Penjualan Berdasarkan Kategori Produk
+
+**Tujuan:** Mengetahui kontribusi Net Sales dan kuantitas produk terjual pada setiap kategori.
+
+### Query MDX
+
+```mdx
+SELECT
+{
+    [Measures].[NetSales],
+    [Measures].[TotalQuantity]
+} ON COLUMNS,
+Order(
+    [Product].[Category].Members,
+    [Measures].[NetSales],
+    BDESC
+) ON ROWS
+FROM [Online Sales Cube]
+```
+
+### Query SQL
+
+```sql
+SELECT
+    p.product_category_name AS category,
+    SUM(f.net_sales) AS net_sales,
+    SUM(f.order_qty) AS total_quantity
+FROM fact_online_sales f
+LEFT JOIN dim_product p
+    ON f.product_key = p.product_key
+GROUP BY
+    p.product_category_id,
+    p.product_category_name
+ORDER BY
+    net_sales DESC;
+```
+
+### Aspek pembanding
+
+| Aspek | MDX | SQL |
+|---|---|---|
+| Dimensi | `[Product].[Category]` | `dim_product.product_category_name` |
+| Net Sales | `[Measures].[NetSales]` | `SUM(f.net_sales)` |
+| Total kuantitas | `[Measures].[TotalQuantity]` | `SUM(f.order_qty)` |
+| Pengurutan | `Order(..., NetSales, BDESC)` | `ORDER BY net_sales DESC` |
+
+
+---
+
+# BQ3 – Analisis Penjualan Berdasarkan Wilayah
+
+**Tujuan:** Mengetahui Net Sales dan jumlah transaksi berdasarkan wilayah penjualan.
+
+### Query MDX
+
+```mdx
+SELECT
+{
+    [Measures].[NetSales],
+    [Measures].[TransactionCount]
+} ON COLUMNS,
+Order(
+    [Territory].[Territory].Members,
+    [Measures].[NetSales],
+    BDESC
+) ON ROWS
+FROM [Online Sales Cube]
+```
+
+### Query SQL
+
+```sql
+SELECT
+    t.territory_name AS territory,
+    SUM(f.net_sales) AS net_sales,
+    COUNT(DISTINCT f.sales_order_id) AS transaction_count
+FROM fact_online_sales f
+LEFT JOIN dim_territory t
+    ON f.territory_key = t.territory_key
+GROUP BY
+    t.territory_name
+ORDER BY
+    net_sales DESC;
+```
+
+### Aspek pembanding
+
+| Aspek | MDX | SQL |
+|---|---|---|
+| Dimensi | `[Territory].[Territory]` | `dim_territory.territory_name` |
+| Net Sales | `[Measures].[NetSales]` | `SUM(f.net_sales)` |
+| Jumlah transaksi | `[Measures].[TransactionCount]` | `COUNT(DISTINCT f.sales_order_id)` |
+| Pengurutan | `Order(..., NetSales, BDESC)` | `ORDER BY net_sales DESC` |
+
+---
+
+# BQ4 – Analisis Top 10 Pelanggan
+
+**Tujuan:** Mengidentifikasi sepuluh pelanggan dengan Net Sales tertinggi beserta jumlah transaksinya.
+
+### Query MDX
+
+```mdx
+SELECT
+{
+    [Measures].[NetSales],
+    [Measures].[TransactionCount]
+} ON COLUMNS,
+TopCount(
+    [Customer].[Customer].Members,
+    10,
+    [Measures].[NetSales]
+) ON ROWS
+FROM [Online Sales Cube]
+```
+
+### Query SQL
+
+```sql
+SELECT
+    c.customer_name AS customer,
+    SUM(f.net_sales) AS net_sales,
+    COUNT(DISTINCT f.sales_order_id) AS transaction_count
+FROM fact_online_sales f
+LEFT JOIN dim_customer c
+    ON f.customer_key = c.customer_key
+GROUP BY
+    c.customer_key,
+    c.customer_name
+ORDER BY
+    net_sales DESC
+LIMIT 10;
+```
+
+### Aspek pembanding
+
+| Aspek | MDX | SQL |
+|---|---|---|
+| Dimensi | `[Customer].[Customer]` | `dim_customer.customer_name` |
+| Net Sales | `[Measures].[NetSales]` | `SUM(f.net_sales)` |
+| Jumlah transaksi | `[Measures].[TransactionCount]` | `COUNT(DISTINCT f.sales_order_id)` |
+| Pembatasan Top 10 | `TopCount(..., 10, NetSales)` | `ORDER BY ... DESC LIMIT 10` |
+
+
+---
+
+# BQ5 – Analisis Penjualan Berdasarkan Promosi
+
+**Tujuan:** Menganalisis Net Sales, jumlah transaksi, dan persentase diskon berdasarkan promosi.
+
+### Query MDX
+
+```mdx
+SELECT
+{
+    [Measures].[NetSales],
+    [Measures].[TransactionCount],
+    [Measures].[AverageDiscount]
+} ON COLUMNS,
+[Promotion].[Promotion].Members ON ROWS
+FROM [Online Sales Cube]
+```
+
+### Query SQL
+
+```sql
+SELECT
+    p.description AS promotion,
+    SUM(f.net_sales) AS net_sales,
+    COUNT(DISTINCT f.sales_order_id) AS transaction_count,
+    CASE
+        WHEN SUM(f.gross_sales) = 0 THEN NULL
+        ELSE
+            (SUM(f.discount_amount) / SUM(f.gross_sales)) * 100
+    END AS average_discount_pct
+FROM fact_online_sales f
+LEFT JOIN dim_promotion p
+    ON f.promotion_key = p.promotion_key
+GROUP BY
+    p.promotion_key,
+    p.description
+ORDER BY
+    net_sales DESC;
+```
+
+### Aspek pembanding
+
+| Aspek | MDX | SQL |
+|---|---|---|
+| Dimensi | `[Promotion].[Promotion]` | `dim_promotion.description` |
+| Net Sales | `[Measures].[NetSales]` | `SUM(f.net_sales)` |
+| Jumlah transaksi | `[Measures].[TransactionCount]` | `COUNT(DISTINCT f.sales_order_id)` |
+| Average Discount | `[Measures].[AverageDiscount]` | `SUM(discount_amount) / SUM(gross_sales) * 100` |
+
+
+
+---
+
+
+# Ringkasan Perbandingan
+
+| Kode | Kebutuhan analisis | Dimensi / level | Measures |
+|---|---|---|---|
+| BQ1-A | Tren tahunan | Time – Year | Net Sales, Transaction Count |
+| BQ1-B | Tren bulanan | Time – Month | Net Sales, Transaction Count |
+| BQ2 | Penjualan per kategori produk | Product – Category | Net Sales, Total Quantity |
+| BQ3 | Penjualan per wilayah | Territory – Territory | Net Sales, Transaction Count |
+| BQ4 | Top 10 pelanggan | Customer – Customer | Net Sales, Transaction Count |
+| BQ5 | Penjualan per promosi | Promotion – Promotion | Net Sales, Transaction Count, Average Discount |
+| CM-1 | Persentase diskon rata-rata | Time – Year | Gross Sales, Discount Amount, Average Discount |
+| CM-2 | Harga jual rata-rata | Time – Year | Net Sales, Total Quantity, Average Selling Price |

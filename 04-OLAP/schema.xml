@@ -1,0 +1,94 @@
+<Schema name="Online Sales Schema">
+  <Dimension type="TimeDimension" visible="true" highCardinality="false" name="Time" caption="Waktu" description="Dimensi waktu untuk analisis penjualan">
+    <Hierarchy name="Calendar" visible="true" hasAll="true" allMemberName="Semua Periode" primaryKey="tanggal_key" caption="Kalender" description="Hierarki kalender penjualan">
+      <Table name="dim_tanggal">
+      </Table>
+      <Level name="Year" visible="true" column="tahun" type="Numeric" uniqueMembers="true" levelType="TimeYears" hideMemberIf="Never" caption="Tahun" description="Tahun transaksi penjualan">
+      </Level>
+      <Level name="Semester" visible="true" column="semester" type="Numeric" uniqueMembers="false" levelType="TimeHalfYear" hideMemberIf="Never" caption="Semester" description="Semester transaksi penjualan">
+      </Level>
+      <Level name="Quarter" visible="true" column="kuartal" type="Numeric" uniqueMembers="false" levelType="TimeQuarters" hideMemberIf="Never" caption="Kuartal" description="Kuartal transaksi penjualan">
+      </Level>
+      <Level name="Month" visible="true" column="nama_bulan" nameColumn="nama_bulan" ordinalColumn="bulan" type="String" uniqueMembers="false" levelType="TimeMonths" hideMemberIf="Never" caption="Bulan" description="Bulan transaksi penjualan">
+      </Level>
+      <Level name="Date" visible="true" column="tanggal_key" nameColumn="tanggal" ordinalColumn="tanggal" type="Integer" uniqueMembers="true" levelType="TimeDays" hideMemberIf="Never" caption="Tanggal" description="Tanggal transaksi penjualan">
+      </Level>
+    </Hierarchy>
+  </Dimension>
+  <Cube name="Online Sales Cube" visible="true" cache="true" enabled="true">
+    <Table name="fact_online_sales">
+    </Table>
+    <DimensionUsage source="Time" name="Time" caption="Waktu" visible="true" foreignKey="tanggal_key" highCardinality="false">
+    </DimensionUsage>
+    <Dimension type="StandardDimension" visible="true" foreignKey="product_key" highCardinality="false" name="Product" caption="Produk" description="Dimensi produk untuk analisis penjualan">
+      <Hierarchy name="ProductHierarchy" visible="true" hasAll="true" allMemberName="Semua Produk" primaryKey="product_key" caption="Produk" description="Hierarki produk berdasarkan kategori dan model">
+        <Table name="dim_product">
+        </Table>
+        <Level name="Category" visible="true" column="product_category_id" nameColumn="product_category_name" ordinalColumn="product_category_name" type="Integer" uniqueMembers="false" levelType="Regular" hideMemberIf="Never" caption="Kategori" description="Kategori produk">
+        </Level>
+        <Level name="Subcategory" visible="true" column="product_subcategory_id" nameColumn="product_subcategory_name" ordinalColumn="product_subcategory_name" type="Integer" uniqueMembers="false" levelType="Regular" hideMemberIf="Never" caption="Subkategori" description="Subkategori produk">
+        </Level>
+        <Level name="ProductModel" visible="true" column="product_model_id" nameColumn="product_model_name" ordinalColumn="product_model_name" type="Integer" uniqueMembers="false" levelType="Regular" hideMemberIf="Never" caption="Model Produk" description="Model produk">
+        </Level>
+        <Level name="Product" visible="true" column="product_key" nameColumn="product_name" ordinalColumn="product_name" type="Integer" uniqueMembers="true" levelType="Regular" hideMemberIf="Never" caption="Produk" description="Nama produk">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <Dimension type="StandardDimension" visible="true" foreignKey="customer_key" highCardinality="false" name="Customer" caption="Pelanggan" description="Dimensi pelanggan untuk analisis penjualan">
+      <Hierarchy name="CustomerHierarchy" visible="true" hasAll="true" allMemberName="Semua Pelanggan" primaryKey="customer_key" caption="Pelanggan" description="Hierarki pelanggan berdasarkan tipe pelanggan">
+        <Table name="dim_customer">
+        </Table>
+        <Level name="CustomerType" visible="true" column="customer_type" nameColumn="customer_type" ordinalColumn="customer_type" type="String" uniqueMembers="false" levelType="Regular" hideMemberIf="Never" caption="Tipe Pelanggan" description="Jenis pelanggan">
+        </Level>
+        <Level name="Customer" visible="true" column="customer_key" nameColumn="customer_name" ordinalColumn="customer_name" type="Integer" uniqueMembers="true" levelType="Regular" hideMemberIf="Never" caption="Pelanggan" description="Nama pelanggan">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <Dimension type="StandardDimension" visible="true" foreignKey="territory_key" highCardinality="false" name="Territory" caption="Wilayah" description="Dimensi wilayah penjualan">
+      <Hierarchy name="TerritoryHierarchy" visible="true" hasAll="true" allMemberName=" Semua Wilayah" primaryKey="territory_key" caption="Wilayah" description=" Hierarki wilayah penjualan">
+        <Table name="dim_territory">
+        </Table>
+        <Level name="TerritoryGroup" visible="true" column="territory_group" nameColumn="territory_group" ordinalColumn="territory_group" type="String" uniqueMembers="true" levelType="Regular" caption="Kelompok Wilayah" description="Kelompok wilayah penjualan">
+        </Level>
+        <Level name="CountryRegion" visible="true" column="country_region_code" nameColumn="country_region_code" ordinalColumn="country_region_code" type="String" uniqueMembers="false" levelType="Regular" caption="Negara/Region" description="Negara atau wilayah penjualan">
+        </Level>
+        <Level name="Territory" visible="true" column="territory_id" nameColumn="territory_name" ordinalColumn="territory_name" type="Integer" uniqueMembers="true" levelType="Regular" caption="	Wilayah Penjualan" description="Nama wilayah penjualan">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <Dimension type="StandardDimension" visible="true" foreignKey="promotion_key" name="Promotion" caption="Promosi" description="Dimensi promosi penjualan">
+      <Hierarchy name="PromotionHierarchy" visible="true" hasAll="true" allMemberName="Semua Promosi" primaryKey="promotion_key" caption="Promosi" description="Hierarki promosi penjualan">
+        <Table name="dim_promotion">
+        </Table>
+        <Level name="OfferType" visible="true" column="offer_type" nameColumn="offer_type" ordinalColumn="offer_type" type="String" uniqueMembers="false" levelType="Regular" caption="Jenis Penawaran" description="Jenis penawaran promosi">
+        </Level>
+        <Level name="Category" visible="true" column="category" nameColumn="category" ordinalColumn="category" type="String" uniqueMembers="false" levelType="Regular" caption="Kategori Promosi" description="Kategori promosi">
+        </Level>
+        <Level name="Promotion" visible="true" column="special_offer_id" nameColumn="description" ordinalColumn="special_offer_id" type="Integer" uniqueMembers="true" levelType="Regular" caption="Promosi" description="Detail promosi penjualan">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <Dimension type="StandardDimension" visible="true" foreignKey="currency_key" name="Currency" caption="Mata Uang" description="Dimensi mata uang transaksi penjualan">
+      <Hierarchy name="CurrencyHierarchy" visible="true" hasAll="true" allMemberName="Semua Mata Uang" primaryKey="currency_key" caption="Mata Uang" description="Hierarki mata uang transaksi">
+        <Table name="dim_currency" alias="">
+        </Table>
+        <Level name="Currency" visible="true" column="currency_code" nameColumn="currency_name" ordinalColumn="currency_code" type="String" uniqueMembers="true" levelType="Regular" caption="Mata Uang" description="Kode dan nama mata uang transaksi">
+        </Level>
+      </Hierarchy>
+    </Dimension>
+    <Measure name="GrossSales" column="gross_sales" formatString="#,##0.00" aggregator="sum" caption="Gross Sales" visible="true">
+    </Measure>
+    <Measure name="DiscountAmount" column="discount_amount" formatString="#,##0.00" aggregator="sum" caption="Discount Amount" description="Total nilai diskon penjualan" visible="true">
+    </Measure>
+    <Measure name="NetSales" column="net_sales" formatString="#,##0.00" aggregator="sum" caption="Net Sales" description="Total penjualan bersih setelah diskon" visible="true">
+    </Measure>
+    <Measure name="TotalQuantity" column="order_qty" formatString="#,##0" aggregator="sum" caption="Total Quantity" description="Total kuantitas produk terjual" visible="true">
+    </Measure>
+    <Measure name="TransactionCount" column="sales_order_id" formatString="#,##0" aggregator="distinct-count" caption="Transaction Count" description="Jumlah transaksi penjualan unik" visible="true">
+    </Measure>
+    <CalculatedMember name="AverageDiscount" formatString="0.00%" caption="Average Discount (%)" formula="IIF([Measures].[GrossSales] = 0, NULL, ([Measures].[DiscountAmount] / [Measures].[GrossSales]) * 100)" dimension="Measures" visible="true">
+    </CalculatedMember>
+    <CalculatedMember name="AverageSellingPrice" formatString="#,##0.00" caption="Average Selling Price" formula="IIF([Measures].[TotalQuantity] = 0, NULL, [Measures].[NetSales] / [Measures].[TotalQuantity])" dimension="Measures" visible="true">
+    </CalculatedMember>
+  </Cube>
+</Schema>
