@@ -444,7 +444,3 @@ Jangan menggunakan nama tabel atau atribut lama seperti `dim_date`,
                                                   wireframe
   -----------------------------------------------------------------------
 
-**Status:** Rancangan wireframe telah dibuat menggunakan Figma AI
-berdasarkan lima Business Questions dan struktur OLAP Cube. Integrasi
-data aktual, validasi hasil analisis, serta implementasi dashboard
-interaktif masih merupakan pekerjaan lanjutan.

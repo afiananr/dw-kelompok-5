@@ -1,0 +1,24 @@
+# Database credentials
+05-dashboard/api/config.php
+05-dashboard/api/config.local.php
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+vendor/
+node_modules/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
