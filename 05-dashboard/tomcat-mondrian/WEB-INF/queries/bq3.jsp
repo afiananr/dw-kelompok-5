@@ -18,6 +18,9 @@ Order(
     BDESC
 ) ON ROWS
 FROM [Online Sales Cube]
+WHERE (
+    [Currency].[Currency].&[AUD]
+)
 </jp:xmlaQuery>
 
 <c:set var="title01" scope="session">BQ3 - Territory Sales Analysis</c:set>

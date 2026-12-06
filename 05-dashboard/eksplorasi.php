@@ -129,7 +129,7 @@ h1{font-weight:800;font-size:24px;letter-spacing:-.6px;margin:0 0 5px}
 </div>
 <script>
 (() => {
- const API='api/exploration.php';
+ const API='api/explore.php';
  const keys=['quarter','category','subcategory','territory','basket'];
  const charts={};
  const $=id=>document.getElementById(id);

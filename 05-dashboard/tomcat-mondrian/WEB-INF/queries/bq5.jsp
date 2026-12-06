@@ -11,6 +11,9 @@ SELECT
     {[Measures].[NetSales], [Measures].[TransactionCount], [Measures].[AverageDiscount]} ON COLUMNS,
     [Promotion].[Promotion].Members ON ROWS
 FROM [Online Sales Cube]
+WHERE (
+    [Currency].[Currency].&[AUD]
+)
 </jp:xmlaQuery>
 
 <c:set var="title01" scope="session">BQ5 - Promotion Analysis</c:set>

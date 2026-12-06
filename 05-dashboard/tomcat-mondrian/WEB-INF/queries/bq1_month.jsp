@@ -16,6 +16,9 @@ NON EMPTY
     [Time].[Month].Members
 ON ROWS
 FROM [Online Sales Cube]
+WHERE (
+    [Currency].[Currency].&[AUD]
+)
 </jp:xmlaQuery>
 
 <c:set var="title01" scope="session">BQ1-B - Net Sales &amp; Transactions by Month</c:set>

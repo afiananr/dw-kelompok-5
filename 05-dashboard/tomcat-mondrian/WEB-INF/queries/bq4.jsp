@@ -18,6 +18,9 @@ TopCount(
     [Measures].[NetSales]
 ) ON ROWS
 FROM [Online Sales Cube]
+WHERE (
+    [Currency].[Currency].&[AUD]
+)
 </jp:xmlaQuery>
 
 <c:set var="title01" scope="session">BQ4 - Customer Analysis</c:set>
