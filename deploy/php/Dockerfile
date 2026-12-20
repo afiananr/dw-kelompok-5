@@ -8,7 +8,8 @@ RUN echo 'PassEnv DB_HOST DB_PORT DB_NAME DB_USER DB_PASS' > /etc/apache2/conf-e
  && echo 'ServerTokens Prod' >> /etc/apache2/conf-enabled/security.conf \
  && echo 'ServerSignature Off' >> /etc/apache2/conf-enabled/security.conf \
  && echo 'expose_php = Off' > /usr/local/etc/php/conf.d/hardening.ini \
- && echo 'display_errors = Off' >> /usr/local/etc/php/conf.d/hardening.ini
+ && echo 'display_errors = Off' >> /usr/local/etc/php/conf.d/hardening.ini \
+ && printf '<IfModule mpm_prefork_module>\n  StartServers 2\n  MinSpareServers 2\n  MaxSpareServers 4\n  MaxRequestWorkers 12\n</IfModule>\n' > /etc/apache2/conf-enabled/lowmem.conf
 
 # Kode dashboard diambil langsung dari folder 05-dashboard di repo
 COPY 05-dashboard/ /var/www/html/

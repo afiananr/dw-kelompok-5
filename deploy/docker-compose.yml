@@ -3,6 +3,12 @@ services:
   db:
     image: mariadb:10.6
     restart: unless-stopped
+    # Disetel hemat RAM untuk VM 1 GB (data warehouse ini kecil, sekitar 10 MB)
+    command:
+      - --innodb-buffer-pool-size=64M
+      - --performance-schema=OFF
+      - --max-connections=30
+      - --key-buffer-size=8M
     environment:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS}
       MARIADB_DATABASE: dw_kelompok_5
@@ -42,7 +48,7 @@ services:
       DB_NAME: dw_kelompok_5
       DB_USER: ${DB_USER}
       DB_PASS: ${DB_PASS}
-      CATALINA_OPTS: "-Xms256m -Xmx768m -Djava.awt.headless=true"
+      CATALINA_OPTS: "-Xms128m -Xmx384m -XX:+UseSerialGC -Djava.awt.headless=true"
     depends_on:
       db:
         condition: service_healthy

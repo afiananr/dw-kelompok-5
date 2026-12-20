@@ -1,6 +1,6 @@
-# Deploy Dashboard OLAP (Kelompok 5) ke Oracle Cloud Free + DuckDNS
+# Deploy Dashboard OLAP (Kelompok 5) ke Azure for Students
 
-Hasil akhir: satu alamat HTTPS gratis, misalnya `https://dw-kelompok5.duckdns.org`
+Hasil akhir: satu alamat HTTPS gratis, misalnya `https://dw-kelompok5.southeastasia.cloudapp.azure.com`
 
 - `/` : dashboard PHP (Overview, Sales Analysis, Eksplorasi, OLAP View)
 - `/mondrian/...` : JPivot + XMLA Mondrian (dipanggil oleh iframe di `olap.php`)
@@ -48,55 +48,85 @@ menjadi host `db` dengan user read-only. Setting XAMPP di laptop tidak perlu diu
    ```
 4. Repo boleh tetap public: tidak ada password di dalamnya (`.env` sudah di-.gitignore).
 
-## Tahap 2: Buat server di Oracle Cloud
+## Tahap 2: Aktifkan Azure for Students
 
-1. Daftar di https://www.oracle.com/cloud/free/ (butuh kartu kredit untuk verifikasi, tidak ditagih
-   selama hanya memakai resource Always Free). Pilih home region terdekat, misalnya Singapore.
-2. Compute > Instances > Create instance:
-   - Image: Ubuntu 22.04 atau 24.04
-   - Shape: `VM.Standard.A1.Flex` (Ampere), 2 OCPU, 12 GB RAM (batas Always Free saat ini)
-   - Kalau muncul "Out of capacity", coba lagi nanti atau pilih 1 OCPU / 6 GB dulu
-   - Upload SSH public key kamu
-3. Buka port 80 dan 443 di **dua tempat** (sering terlewat):
-   - Networking > VCN > Security List: tambah Ingress Rule TCP 80 dan 443 dari `0.0.0.0/0`
-   - Di dalam VM (image Ubuntu Oracle punya iptables sendiri):
-     ```bash
-     sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-     sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-     sudo netfilter-persistent save
-     ```
-4. Catat Public IP instance.
+1. Buka https://azure.microsoft.com/free/students dan klik **Start free**.
+2. Login atau buat akun Microsoft memakai **email kampus** (@student.upnjatim.ac.id), lalu verifikasi
+   lewat email kampus dan nomor HP. Tidak perlu kartu kredit.
+3. Setelah aktif, buka https://portal.azure.com. Subscription bernama **Azure for Students** dengan
+   kredit $100 akan muncul.
 
-## Tahap 3: Domain gratis DuckDNS
+Soal biaya: subscription ini tidak terhubung ke kartu apa pun. Kalau ada pemakaian di luar jatah gratis,
+yang terpotong adalah kredit $100, bukan uang kamu. Pantau di **Cost Management** atau halaman
+subscription.
 
-1. Login di https://www.duckdns.org (pakai akun GitHub/Google).
-2. Buat subdomain, misalnya `dw-kelompok5`, lalu isi kolom IP dengan Public IP dari Tahap 2.
-3. Cek dari laptop: `ping dw-kelompok5.duckdns.org` harus mengarah ke IP tadi.
+## Tahap 3: Buat VM
 
-## Tahap 4: Pasang Docker dan jalankan
+Portal Azure > **Virtual machines** > **Create** > **Azure virtual machine**:
 
-SSH ke server (`ssh ubuntu@IP_PUBLIK`), lalu:
+| Kolom | Isi |
+|---|---|
+| Subscription | Azure for Students |
+| Resource group | Create new: `dw-kelompok5-rg` |
+| Virtual machine name | `dw-kelompok5` |
+| Region | **(Asia Pacific) Southeast Asia** (Singapura). Kalau ditolak karena kebijakan region, pilih region Asia lain yang diizinkan |
+| Image | **Ubuntu Server 24.04 LTS - x64 Gen2** |
+| Size | **B2ats_v2** (2 vCPU, 1 GB). Kalau tidak tersedia, **B1s**. Keduanya termasuk 750 jam gratis per bulan |
+| Authentication type | SSH public key |
+| Username | `azureuser` |
+| SSH public key source | Generate new key pair, nama `dw-kelompok5-key` |
+| Public inbound ports | Allow selected ports: **SSH (22), HTTP (80), HTTPS (443)** |
+
+Tab **Disks**: OS disk type **Premium SSD**, ukuran **64 GiB (P6)**, sesuai jatah disk gratis.
+
+Klik **Review + create** > **Create**, lalu **Download private key and create resource**.
+Simpan file `dw-kelompok5-key.pem` baik-baik. Tanpa file ini kamu tidak bisa masuk ke server.
+
+### Domain gratis dari Azure
+
+1. Buka VM > **Overview** > klik **Public IP address**.
+2. Menu **Configuration** > isi **DNS name label**: `dw-kelompok5` > **Save**.
+3. Domain kamu jadi `dw-kelompok5.southeastasia.cloudapp.azure.com` (nama region mengikuti region VM).
+   Tidak perlu DuckDNS.
+
+## Tahap 4: Masuk ke server dan jalankan
+
+Dari laptop (PowerShell), di folder tempat file `.pem` disimpan:
+
+```powershell
+ssh -i .\dw-kelompok5-key.pem azureuser@dw-kelompok5.southeastasia.cloudapp.azure.com
+```
+
+Kalau muncul error permission pada file `.pem` di Windows, jalankan dulu:
+`icacls .\dw-kelompok5-key.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"`
+
+Di dalam server:
 
 ```bash
-# Docker + Compose
+# Swap 2 GB (wajib, karena RAM VM hanya 1 GB)
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+# Pasang Docker
 curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker $USER && newgrp docker
 
-# Ambil repo
+# Ambil repo dan isi konfigurasi
 git clone https://github.com/afiananr/dw-kelompok-5.git
 cd dw-kelompok-5/deploy
-
-# Isi konfigurasi
 cp .env.example .env
 nano .env        # isi DOMAIN, DB_ROOT_PASS, DB_PASS (password panjang acak)
 
-# Build dan jalankan
+# Build dan jalankan (build pertama bisa 10 sampai 15 menit di VM kecil)
 docker compose up -d --build
 docker compose logs -f
 ```
 
-Saat pertama kali jalan, MariaDB mengimport dump (beberapa detik) dan Caddy meminta sertifikat HTTPS.
+Di Azure tidak perlu mengatur iptables. Port sudah dibuka lewat "Public inbound ports" di Tahap 3.
+
 Di log `mondrian` harus muncul baris `DataSourcesConfig -> ...` dan `Koneksi JDBC disesuaikan: datasources.xml`.
+Tekan Ctrl+C untuk keluar dari tampilan log (container tetap jalan).
 
 ## Tahap 5: Cek hasil
 
@@ -121,8 +151,10 @@ Jalankan dan cek keenam query (bq1_year, bq1_month, bq2, bq3, bq4, bq5) satu per
 - **JPivot error class/JSTL**: versi Tomcat tidak cocok. Cek versi Tomcat di XAMPP
   (`C:\xampp\tomcat\RELEASE-NOTES`) lalu sesuaikan baris `FROM` di `mondrian/Dockerfile`,
   misalnya `tomcat:8.5-jre8-temurin`. Jangan pakai Tomcat 10 ke atas.
-- **HTTPS gagal**: port 80/443 belum terbuka (Tahap 2 poin 3) atau DuckDNS belum mengarah ke IP yang benar.
-- **Mondrian kehabisan memori**: naikkan `-Xmx` di `CATALINA_OPTS` pada `docker-compose.yml`.
+- **HTTPS gagal**: port 80/443 belum dibuka (VM > Networking > Add inbound port rule) atau `DOMAIN` di `.env`
+  tidak sama dengan DNS name label Azure.
+- **Lambat atau container mati sendiri**: cek RAM dengan `free -h` dan `docker stats`. Pastikan swap aktif.
+  VM ini disetel untuk RAM 1 GB (MariaDB 64 MB buffer, Tomcat maksimal 384 MB).
 
 ## Perawatan
 
@@ -130,8 +162,8 @@ Jalankan dan cek keenam query (bq1_year, bq1_month, bq2, bq3, bq4, bq5) satu per
 - Semua perintah `docker compose` dijalankan dari folder `deploy/`
 - Restart: `docker compose restart`
 - Backup database: `docker compose exec db mariadb-dump -uroot -p dw_kelompok_5 > backup.sql`
-- Oracle bisa menganggap instance Always Free yang sangat jarang dipakai sebagai idle. Buka dashboard
-  sesekali, terutama menjelang presentasi.
+- Azure for Students berlaku 12 bulan dan bisa diperpanjang selama masih mahasiswa. Cek email
+  dari Microsoft menjelang masa berakhir.
 
 ## Catatan keamanan
 
