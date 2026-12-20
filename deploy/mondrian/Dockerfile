@@ -1,7 +1,7 @@
 # Build context: root repo (lihat deploy/docker-compose.yml)
-# JPivot memakai javax.servlet dan JSTL lama, jadi pakai Tomcat 9 + Java 8.
+# JPivot memakai javax.servlet dan JSTL lama, jadi pakai Tomcat 9 + Java 21.
 # Jangan naik ke Tomcat 10+ (namespace jakarta.* akan membuat JPivot gagal).
-FROM tomcat:9.0-jre8-temurin-jammy
+FROM tomcat:9.0-jre21-temurin-jammy
 
 RUN rm -rf /usr/local/tomcat/webapps/*
 
