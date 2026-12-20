@@ -1,0 +1,13 @@
+{$DOMAIN} {
+	encode gzip
+
+	# OLAP View: Mondrian + JPivot di Tomcat
+	handle /mondrian* {
+		reverse_proxy mondrian:8080
+	}
+
+	# Dashboard PHP
+	handle {
+		reverse_proxy php:80
+	}
+}

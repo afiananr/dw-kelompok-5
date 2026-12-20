@@ -1,0 +1,75 @@
+/* olap-theme.css
+   Tema JPivot yang selaras dengan dashboard Online Sales.
+   Letakkan di webapp Mondrian (mis. mondrian/css/olap-theme.css), lalu tautkan di <head>
+   JSP SETELAH stylesheet bawaan JPivot:
+   <link rel="stylesheet" href="css/olap-theme.css">
+
+   Selektor memakai pola nama class (heading / cell) agar tidak merusak tabel layout JPivot. */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --ink:#0f1b3d; --ink-2:#1e3a8a; --blue:#2f62e8; --blue-soft:#eef3ff;
+  --text:#18233f; --muted:#6b778c; --faint:#97a3b6; --line:#e5e9f1; --row:#eff2f7;
+}
+
+body{
+  margin:0; padding:16px 18px; background:#fff; color:var(--text);
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif; font-size:12px;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,h3{font-weight:700;letter-spacing:-.2px;color:var(--text)}
+a{color:var(--ink-2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---- Header kolom dan baris ---- */
+th,
+td[class*="heading"]{
+  background:#f8fafd; color:var(--muted);
+  font-weight:600; font-size:11px; text-align:left;
+  padding:10px 12px; white-space:nowrap;
+  border:0; border-bottom:1px solid var(--line);
+}
+td[class*="col-heading"], th[class*="col-heading"]{text-align:right}
+td[class*="row-heading"], th[class*="row-heading"]{
+  color:var(--text); font-weight:600; background:#fff;
+  border-right:1px solid var(--row);
+}
+
+/* ---- Sel data ---- */
+td[class*="cell"]{
+  padding:10px 12px; text-align:right; color:var(--text);
+  font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap;
+  background:#fff; border:0; border-bottom:1px solid var(--row);
+}
+tr:hover td[class*="cell"],
+tr:hover td[class*="row-heading"]{background:#f8faff}
+
+/* Nilai negatif / sel dengan style khusus tetap terbaca */
+td[class*="cell"] a{font-weight:600}
+
+/* ---- Toolbar, form, dan kontrol ---- */
+input[type="submit"], input[type="button"], button{
+  font:600 11px 'Plus Jakarta Sans',sans-serif; color:var(--ink-2);
+  background:var(--blue-soft); border:0; border-radius:8px;
+  padding:7px 12px; cursor:pointer; transition:background .15s;
+}
+input[type="submit"]:hover, input[type="button"]:hover, button:hover{background:#dde8ff}
+
+select, input[type="text"]{
+  height:32px; border:1px solid var(--line); border-radius:8px; background:#f9fafc;
+  padding:0 9px; color:var(--text); font:500 12px 'Plus Jakarta Sans',sans-serif; outline:none;
+}
+select:focus, input[type="text"]:focus{border-color:var(--blue);box-shadow:0 0 0 3px #dbe6ff;background:#fff}
+
+/* Ikon toolbar JPivot (gambar kecil) agar rata dan tidak berbingkai */
+img{vertical-align:middle;border:0}
+
+/* Pesan error / peringatan */
+.error, [class*="error"]{
+  background:#fff1f1; color:#b42318; border:1px solid #fbd0d0;
+  border-radius:9px; padding:10px 14px;
+}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

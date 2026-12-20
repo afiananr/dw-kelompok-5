@@ -1,0 +1,12 @@
+# Hanya 05-dashboard dan deploy/ yang dipakai saat build image
+.git
+laporan
+docs
+ETL
+02-data-source
+03-data-model
+04-OLAP
+06-database
+dw_kelompok_5.sql
+deploy/.env
+deploy/db

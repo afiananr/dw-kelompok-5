@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<DataSources>
+    <DataSource>
+       <DataSourceName>Provider=Mondrian;DataSource=Online Sales Data Warehouse;</DataSourceName>
+        <DataSourceDescription>AdventureWorks Online Sales Data Warehouse</DataSourceDescription>
+        <URL>http://localhost:8080/mondrian/xmla</URL>
+        <DataSourceInfo>Provider=mondrian;Jdbc=jdbc:mariadb://localhost:3306/dw_kelompok_5;JdbcUser=root;JdbcPassword=;JdbcDrivers=org.mariadb.jdbc.Driver;Catalog=/WEB-INF/queries/OnlineSales.xml;</DataSourceInfo>
+        <ProviderName>Mondrian</ProviderName>
+        <ProviderType>MDP</ProviderType>
+        <AuthenticationMode>Unauthenticated</AuthenticationMode>
+        <Catalogs>
+          
+            <Catalog name="Online Sales Schema">
+                <Definition>/WEB-INF/queries/OnlineSales.xml</Definition>
+            </Catalog>
+        </Catalogs>
+    </DataSource>
+</DataSources>
